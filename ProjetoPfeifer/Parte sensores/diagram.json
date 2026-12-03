@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "author": "Lucas Estanislau",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn1",
+      "top": 83,
+      "left": 144,
+      "attrs": { "color": "green", "xray": "1" }
+    },
+    {
+      "type": "wokwi-gas-sensor",
+      "id": "gas1",
+      "top": 267.4,
+      "left": -91.9,
+      "rotate": 270,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "btn1:1.l", "esp:18", "red", [ "h-19.2", "v9.6" ] ],
+    [ "btn1:2.l", "esp:GND.3", "black", [ "h-9.6", "v-28.6" ] ],
+    [ "gas1:VCC", "esp:5V", "red", [ "v-28.8", "h-0.9" ] ],
+    [ "gas1:GND", "esp:GND.1", "black", [ "v0" ] ],
+    [ "gas1:DOUT", "esp:19", "green", [ "v-9.6", "h143.7", "v-124.8" ] ]
+  ],
+  "dependencies": {}
+}
