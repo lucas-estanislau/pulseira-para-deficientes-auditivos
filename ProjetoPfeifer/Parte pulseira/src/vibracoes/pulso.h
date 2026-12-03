@@ -2,8 +2,6 @@
 #ifndef PULSO_H
 #define PULSO_H
 
-#include <Arduino.h>
-
 class Pulso{
     private:
         int pwm;

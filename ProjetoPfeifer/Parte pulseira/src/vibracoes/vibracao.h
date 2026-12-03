@@ -1,12 +1,11 @@
 #ifndef VIBRACAO_H
 #define VIBRACAO_H
 
-#include <Arduino.h>
 #include "pulso.h"
 
 class Vibracao {
     private:
-        const Pulso* pulsos;
+        const Pulso* pulsos; // A vibração é um array de pulsos com quantidade
         int quantidade;
 
     public:

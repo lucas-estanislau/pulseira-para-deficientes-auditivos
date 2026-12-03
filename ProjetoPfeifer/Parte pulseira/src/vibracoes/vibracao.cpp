@@ -2,14 +2,13 @@
 
 Vibracao::Vibracao(const Pulso* pulsos, int quantidade) {
     this->pulsos = pulsos;
-    this->quantidade = quantidade;
 }
 
-const Pulso* Vibracao::getPulsos() {
+const Pulso* Vibracao::getPulsos() const {
     return pulsos;
 }
 
-int Vibracao::getQuantidade() {
+int Vibracao::getQuantidade() const {
     return quantidade;
 }
 
