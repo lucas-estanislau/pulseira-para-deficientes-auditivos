@@ -4,8 +4,31 @@ Reprodutor::Reprodutor(int pinoMotor) {
     this->pinoMotor = pinoMotor;
 }
 
+int Reprodutor::obterPrioridade(int indice) const {
+    // 0: campainha | 1: emergencia | 2: telefone | 3: notificacao
+    switch (indice) {
+        case 1: return 3; // emergencia (maior prioridade)
+        case 2: return 2; // telefone
+        case 0: return 1; // campainha
+        case 3: return 0; // notificacao (menor prioridade)
+        default: return 0;
+    }
+}
+
 void Reprodutor::tocar(int indice) {
+    if (indice < 0 || indice >= 4) {
+        return;
+    }
+
+    int novaPrioridade = obterPrioridade(indice);
+
+    // Não sobrepõe se já estiver tocando algo de prioridade maior ou igual
+    if (tocando && novaPrioridade <= prioridadeAtual) {
+        return;
+    }
+
     vibracaoAtual = &Padroes::obterPadrao(indice);
+    prioridadeAtual = novaPrioridade;
 
     indiceAtual = 0;
     ultimoTempo = millis();
@@ -60,8 +83,15 @@ void Reprodutor::parar() {
     vibracaoAtual = nullptr;
 
     // Reinicia o índice
-    indiceAtual = -1;
+    indiceAtual = 0;
+
+    // Reseta a prioridade atual
+    prioridadeAtual = -1;
 
     // Desliga o motor
     analogWrite(pinoMotor, 0);
+}
+
+bool Reprodutor::estaTocando() const {
+    return tocando;
 }
