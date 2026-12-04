@@ -12,8 +12,3 @@ int Pulso::getPwm() const{
 unsigned long Pulso::getDuracao() const{
     return duracao;
 }
-
-const Pulso curto(255, 200);
-const Pulso longo(255, 1000);
-const Pulso fraco(128, 300);
-const Pulso pausa(0, 150);

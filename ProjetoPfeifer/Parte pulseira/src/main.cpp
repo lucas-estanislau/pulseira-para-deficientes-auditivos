@@ -1,7 +1,8 @@
 #include <Arduino.h>
 #include "vibracoes/reprodutor/reprodutor.h"
 
-Reprodutor reprodutor;
+#define PINO_MOTOR 12
+Reprodutor reprodutor(PINO_MOTOR);
 
 unsigned long inicio = 0;
 bool interrompido = false;
@@ -12,12 +13,14 @@ void setup() {
     pinMode(PINO_MOTOR, OUTPUT);
     analogWrite(PINO_MOTOR, 0);
 
-    // Inicia o padrão campainha (índice 0)
-    reprodutor.tocar(0);
+    reprodutor.tocar(2);
+
+    inicio = millis();
 }
 
 void loop() {
     reprodutor.atualizar();
+
     if (!interrompido && millis() - inicio >= 5000) {
         reprodutor.parar();
         interrompido = true;

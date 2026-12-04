@@ -1,12 +1,19 @@
 #include "reprodutor.h"
 
+Reprodutor::Reprodutor(int pinoMotor) {
+    this->pinoMotor = pinoMotor;
+}
+
 void Reprodutor::tocar(int indice) {
     vibracaoAtual = &Padroes::obterPadrao(indice);
 
     indiceAtual = 0;
-    ultimoTempo = 0;
+    ultimoTempo = millis();
 
     tocando = true;
+
+    // Aplica imediatamente a intensidade do primeiro pulso
+    analogWrite(pinoMotor, vibracaoAtual->getPulsos()[indiceAtual].getPwm());
 }
 
 void Reprodutor::atualizar() {
@@ -40,7 +47,7 @@ void Reprodutor::atualizar() {
         ultimoTempo = agora;
 
         // Aplica a intensidade do próximo pulso
-        analogWrite(PINO_MOTOR, pulsos[indiceAtual].getPwm());
+        analogWrite(pinoMotor, pulsos[indiceAtual].getPwm());
     }
 }
 
@@ -56,5 +63,5 @@ void Reprodutor::parar() {
     indiceAtual = -1;
 
     // Desliga o motor
-    analogWrite(PINO_MOTOR, 0);
+    analogWrite(pinoMotor, 0);
 }
