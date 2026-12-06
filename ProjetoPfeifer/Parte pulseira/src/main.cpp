@@ -3,12 +3,11 @@
 #include "vibracoes/reprodutor/reprodutor.h"
 
 #define PINO_MOTOR 12
-#define PINO_BOTAO 3
+#define PINO_BOTAO 14
 
 Reprodutor reprodutor(PINO_MOTOR);
 
-volatile bool interrupcaoSolicitada = false;
-bool interrompido = false;
+volatile bool testeInterrompido = false;
 
 unsigned long inicio = 0;
 
@@ -18,8 +17,10 @@ bool testeTelefone = false;
 bool testeNotificacao = false;
 bool testeFinalizado = false;
 
+// Interrupção do botão
 void IRAM_ATTR solicitarParada() {
-    interrupcaoSolicitada = true;
+    testeInterrompido = true;
+    reprodutor.solicitarParada();
 }
 
 void setup() {
@@ -39,7 +40,7 @@ void setup() {
     inicio = millis();
 
     Serial.println("===== TESTE DE PRIORIDADES =====");
-    Serial.println("Pressione o botao para interromper a vibracao.");
+    Serial.println("Pressione o botao para interromper o teste.");
 
     Serial.println("\n1. Iniciando TELEFONE (prioridade 2)");
     reprodutor.tocar(2);
@@ -47,11 +48,12 @@ void setup() {
 
 void loop() {
 
-    // Verifica se o botão foi pressionado
-    if (interrupcaoSolicitada && !interrompido) {
-        interrompido = true;
+    // Atualiza a reprodução e processa a interrupção
+    reprodutor.atualizar();
 
-        reprodutor.parar();
+    // Verifica se o botão foi pressionado
+    if (testeInterrompido && !testeFinalizado) {
+        testeFinalizado = true;
 
         Serial.println("\nBOTAO PRESSIONADO!");
         Serial.println("Reproducao interrompida!");
@@ -60,12 +62,10 @@ void loop() {
         return;
     }
 
-    // Se já foi interrompido, não executa novas solicitações
-    if (interrompido || testeFinalizado) {
+    // Impede novas solicitações após o encerramento
+    if (testeFinalizado) {
         return;
     }
-
-    reprodutor.atualizar();
 
     unsigned long tempo = millis() - inicio;
 
@@ -93,7 +93,7 @@ void loop() {
         reprodutor.tocar(2);
     }
 
-    // 8 segundos: tenta notificacao (prioridade 0)
+    // 8 segundos: tenta notificação (prioridade 0)
     if (tempo >= 8000 && !testeNotificacao) {
         testeNotificacao = true;
 
@@ -105,7 +105,8 @@ void loop() {
     if (tempo >= 10000 && !testeFinalizado) {
         testeFinalizado = true;
 
-        reprodutor.parar();
+        reprodutor.solicitarParada();
+        reprodutor.atualizar();
 
         Serial.println("\nTempo limite atingido!");
         Serial.println("===== TESTE FINALIZADO =====");

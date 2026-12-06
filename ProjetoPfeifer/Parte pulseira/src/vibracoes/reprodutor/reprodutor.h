@@ -14,14 +14,17 @@ class Reprodutor {
         unsigned long ultimoTempo = 0;
         bool tocando = false;
 
+        volatile bool interrupcaoSolicitada = false;
+
         int obterPrioridade(int indice) const;
+        void parar();
 
     public:
         Reprodutor(int pinoMotor);
         void tocar(int indice);
         void atualizar();
-        void parar();
         bool estaTocando() const;
+        void IRAM_ATTR solicitarParada();
 };
 
 #endif

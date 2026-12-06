@@ -1,3 +1,4 @@
+
 #include "reprodutor.h"
 
 Reprodutor::Reprodutor(int pinoMotor) {
@@ -15,7 +16,13 @@ int Reprodutor::obterPrioridade(int indice) const {
     }
 }
 
+// Chamado pela interrupção do botão
+void IRAM_ATTR Reprodutor::solicitarParada() {
+    interrupcaoSolicitada = true;
+}
+
 void Reprodutor::tocar(int indice) {
+
     if (indice < 0 || indice >= 4) {
         return;
     }
@@ -33,6 +40,7 @@ void Reprodutor::tocar(int indice) {
 
     Serial.print("ACEITO! Nova prioridade: ");
     Serial.println(novaPrioridade);
+
     vibracaoAtual = &Padroes::obterPadrao(indice);
     prioridadeAtual = novaPrioridade;
 
@@ -46,6 +54,13 @@ void Reprodutor::tocar(int indice) {
 }
 
 void Reprodutor::atualizar() {
+
+    // Verifica se existe uma solicitação de interrupção
+    if (interrupcaoSolicitada) {
+        interrupcaoSolicitada = false;
+        parar();
+        return;
+    }
 
     // Verifica se existe uma reprodução ativa
     if (!tocando || vibracaoAtual == nullptr) {
@@ -82,6 +97,8 @@ void Reprodutor::atualizar() {
 
 void Reprodutor::parar() {
 
+    Serial.println("\nDesligando vibracao...");
+
     // Desativa a reprodução
     tocando = false;
 
@@ -96,6 +113,8 @@ void Reprodutor::parar() {
 
     // Desliga o motor
     analogWrite(pinoMotor, 0);
+
+    Serial.println("Vibracao desligada!");
 }
 
 bool Reprodutor::estaTocando() const {
