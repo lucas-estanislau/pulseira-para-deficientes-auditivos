@@ -14,7 +14,7 @@ class Vibracao {
         static const Pulso campainha[3];
         static const Pulso emergencia[3];
         static const Pulso telefone[5];
-        static const Pulso notificacao[1];
+        static const Pulso notificacao[3];
 
         const Pulso* getPulsos() const;
         int getQuantidade() const;

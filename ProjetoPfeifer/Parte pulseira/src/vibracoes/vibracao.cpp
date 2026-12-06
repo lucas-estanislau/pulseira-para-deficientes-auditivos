@@ -16,7 +16,7 @@ int Vibracao::getQuantidade() const {
 const Pulso Vibracao::campainha[3] = {
     Pulso(255, 200),
     Pulso(0, 150),
-    Pulso(255, 200)
+    Pulso(255, 300)
 };
 
 const Pulso Vibracao::emergencia[3] = {
@@ -33,6 +33,8 @@ const Pulso Vibracao::telefone[5] = {
     Pulso(255, 200)
 };
 
-const Pulso Vibracao::notificacao[1] = {
-    Pulso(128, 300)
+const Pulso Vibracao::notificacao[3] = {
+    Pulso(255, 100),
+    Pulso(0, 100),
+    Pulso(255, 100)
 };

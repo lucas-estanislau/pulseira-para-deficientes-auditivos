@@ -9,6 +9,7 @@ Reprodutor reprodutor(PINO_MOTOR);
 
 volatile bool interrupcaoSolicitada = false;
 bool interrompido = false;
+
 unsigned long inicio = 0;
 
 bool testeCampainha = false;
@@ -16,7 +17,6 @@ bool testeEmergencia = false;
 bool testeTelefone = false;
 bool testeNotificacao = false;
 bool testeFinalizado = false;
-
 
 void IRAM_ATTR solicitarParada() {
     interrupcaoSolicitada = true;
@@ -27,23 +27,87 @@ void setup() {
 
     pinMode(PINO_MOTOR, OUTPUT);
     pinMode(PINO_BOTAO, INPUT_PULLUP);
+
     analogWrite(PINO_MOTOR, 0);
+
+    attachInterrupt(
+        digitalPinToInterrupt(PINO_BOTAO),
+        solicitarParada,
+        FALLING
+    );
 
     inicio = millis();
 
     Serial.println("===== TESTE DE PRIORIDADES =====");
+    Serial.println("Pressione o botao para interromper a vibracao.");
 
-    Serial.println("1. Iniciando TELEFONE (prioridade 2)");
-    attachInterrupt(digitalPinToInterrupt(PINO_BOTAO), solicitarParada, FALLING);
+    Serial.println("\n1. Iniciando TELEFONE (prioridade 2)");
     reprodutor.tocar(2);
 }
 
 void loop() {
+
+    // Verifica se o botão foi pressionado
     if (interrupcaoSolicitada && !interrompido) {
+        interrompido = true;
+
         reprodutor.parar();
 
-        Serial.println("\n===== TESTE FINALIZADO =====");
+        Serial.println("\nBOTAO PRESSIONADO!");
+        Serial.println("Reproducao interrompida!");
+        Serial.println("===== TESTE FINALIZADO =====");
+
+        return;
+    }
+
+    // Se já foi interrompido, não executa novas solicitações
+    if (interrompido || testeFinalizado) {
+        return;
     }
 
     reprodutor.atualizar();
+
+    unsigned long tempo = millis() - inicio;
+
+    // 2 segundos: tenta campainha (prioridade 1)
+    if (tempo >= 2000 && !testeCampainha) {
+        testeCampainha = true;
+
+        Serial.println("\n2. Tentando CAMPAINHA (prioridade 1)");
+        reprodutor.tocar(0);
+    }
+
+    // 4 segundos: tenta emergência (prioridade 3)
+    if (tempo >= 4000 && !testeEmergencia) {
+        testeEmergencia = true;
+
+        Serial.println("\n3. Tentando EMERGENCIA (prioridade 3)");
+        reprodutor.tocar(1);
+    }
+
+    // 6 segundos: tenta telefone (prioridade 2)
+    if (tempo >= 6000 && !testeTelefone) {
+        testeTelefone = true;
+
+        Serial.println("\n4. Tentando TELEFONE (prioridade 2)");
+        reprodutor.tocar(2);
+    }
+
+    // 8 segundos: tenta notificacao (prioridade 0)
+    if (tempo >= 8000 && !testeNotificacao) {
+        testeNotificacao = true;
+
+        Serial.println("\n5. Tentando NOTIFICACAO (prioridade 0)");
+        reprodutor.tocar(3);
+    }
+
+    // 10 segundos: encerra automaticamente
+    if (tempo >= 10000 && !testeFinalizado) {
+        testeFinalizado = true;
+
+        reprodutor.parar();
+
+        Serial.println("\nTempo limite atingido!");
+        Serial.println("===== TESTE FINALIZADO =====");
+    }
 }
