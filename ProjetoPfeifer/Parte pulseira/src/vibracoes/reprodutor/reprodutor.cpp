@@ -24,9 +24,15 @@ void Reprodutor::tocar(int indice) {
 
     // Não sobrepõe se já estiver tocando algo de prioridade maior ou igual
     if (tocando && novaPrioridade <= prioridadeAtual) {
+        Serial.print("REJEITADO! Prioridade solicitada: ");
+        Serial.print(novaPrioridade);
+        Serial.print(" | Prioridade atual: ");
+        Serial.println(prioridadeAtual);
         return;
     }
 
+    Serial.print("ACEITO! Nova prioridade: ");
+    Serial.println(novaPrioridade);
     vibracaoAtual = &Padroes::obterPadrao(indice);
     prioridadeAtual = novaPrioridade;
 
