@@ -5,7 +5,7 @@ Mqtt::Mqtt() : clienteMqtt(wifiClient){ //Construtor que já inicializa o client
 
 void Mqtt::iniciar() {
     Serial.println("Inicializando MQTT...");
-    clienteMqtt.setServer(mqtt_server, mqtt_port);
+    clienteMqtt.setServer(MQTT_SERVER, MQTT_PORT);
     clienteMqtt.setCallback(
     [this](char* topico, byte* mensagem, unsigned int tamanho) {
         receberMensagem(topico, mensagem, tamanho);
@@ -21,7 +21,7 @@ void Mqtt::conectarWifi() {
         return;
     }
     if (!wifiIniciado) {
-        WiFi.begin(ssid, password);
+        WiFi.begin(SSID, PASSWORD);
         wifiIniciado = true;
         ultimaTentativaWifi = millis();
         Serial.println("Conectando ao Wi-Fi...");
@@ -38,7 +38,7 @@ void Mqtt::conectarBrokerMQTT() {
     if (millis() - ultimaTentativaMQTT >= 5000) {
         ultimaTentativaMQTT = millis();
         Serial.print("Conectando ao MQTT...");
-        if (clienteMqtt.connect(id, user, senha)) {
+        if (clienteMqtt.connect(MQTT_ID, MQTT_USER, MQTT_SENHA)) {
             Serial.println("Conectado!");
             inscreverTopico("sensor/temperatura");
             inscreverTopico("sensor/presenca");

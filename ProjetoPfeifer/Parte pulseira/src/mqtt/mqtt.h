@@ -3,21 +3,11 @@
 
 #include <PubSubClient.h>
 #include <WiFi.h>
+#include "secrets.h"
 class Mqtt{
     private:
-        // CREDENCIAIS DO WI-FI
-        const char* ssid = "Naninha";
-        const char* password = "Naninha0902";
-
-        // ENDEREÇO DO BROKER MQTT
-        const char* mqtt_server = "10.0.0.182";
-        const int mqtt_port = 1883;
-        const char* user = "sensorCaixaDAgua";
-        const char* senha = "SensorJuvam987601056";
-
         WiFiClient wifiClient;
         PubSubClient clienteMqtt;
-        const char* id = "CaixaJuvam";
 
         //Variáveis de configuração de WIFI e Mqtt
         unsigned long ultimaTentativaWifi = 0;
