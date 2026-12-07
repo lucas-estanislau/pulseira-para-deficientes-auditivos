@@ -7,24 +7,39 @@ Campainha::Campainha(int pino) {
 void Campainha::iniciar() {
     pinMode(pino, INPUT_PULLUP);
 
-    estadoAnterior = digitalRead(pino) == LOW;
-    ultimaLeitura = estadoAnterior;
-    tempoUltimaMudanca = millis();
+    attachInterruptArg(
+        pino,
+        interrupcao,
+        this,
+        FALLING
+    );
+}
+
+void IRAM_ATTR Campainha::interrupcao(void* arg) {
+    Campainha* campainha = static_cast<Campainha*>(arg);
+
+    portENTER_CRITICAL_ISR(&campainha->mux);
+    campainha->interrupcaoPendente = true;
+    portEXIT_CRITICAL_ISR(&campainha->mux);
 }
 
 bool Campainha::detectar() {
-    bool leitura = digitalRead(pino) == LOW;
+    portENTER_CRITICAL(&mux);
+    bool pendente = interrupcaoPendente;
+    interrupcaoPendente = false;
+    portEXIT_CRITICAL(&mux);
 
-    if (leitura != ultimaLeitura) {
+    if (pendente) {
         tempoUltimaMudanca = millis();
-        ultimaLeitura = leitura;
+        validando = true;
     }
 
-    if (millis() - tempoUltimaMudanca >= tempoDebounce) {
-        bool acionamento = leitura && !estadoAnterior;
-        estadoAnterior = leitura;
+    if (validando &&
+        millis() - tempoUltimaMudanca >= tempoDebounce) {
 
-        return acionamento;
+        validando = false;
+
+        return digitalRead(pino) == LOW;
     }
 
     return false;
