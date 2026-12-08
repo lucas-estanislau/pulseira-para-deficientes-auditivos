@@ -1,6 +1,6 @@
 #include "mqtt.h"
 
-Mqtt::Mqtt() : clienteMqtt(wifiClient){ //Construtor que já inicializa o client mqtt com o wifi client
+Mqtt::Mqtt(Reprodutor& reprodutor) : clienteMqtt(wifiClient), reprodutor(reprodutor){ //Construtor que já inicializa o client mqtt com o wifi client
 }
 
 void Mqtt::iniciar() {
@@ -97,11 +97,31 @@ void Mqtt::receberMensagem(char* topico, byte* mensagem, unsigned int tamanho) {
     Serial.print("Tópico: ");
     Serial.println(topico);
 
-    Serial.print("Mensagem: ");
-
+    String conteudo = "";
     for (int i = 0; i < tamanho; i++) {
-        Serial.print((char)mensagem[i]);
+        conteudo += (char) mensagem[i];
     }
 
-    Serial.println();
+    Serial.print("Mensagem: ");
+    Serial.println(conteudo);
+
+    if (ehInteiroPositivo(std::string(conteudo.c_str()))) {
+        int posicaoArrayVibracao = conteudo.toInt();
+        if (posicaoArrayVibracao < std::size(Padroes::padroes)) {
+            reprodutor.tocar(posicaoArrayVibracao);
+        }
+        else{
+            Serial.println("Posição de array inexistente.");
+        }
+    }
+    else{
+        Serial.println("Mensagem não é um número.");
+    }
+}
+
+bool Mqtt::ehInteiroPositivo(std::string texto) {
+    return !texto.empty() &&
+        std::all_of(texto.begin(), texto.end(), [](unsigned char c) {
+            return std::isdigit(c);
+    });
 }
