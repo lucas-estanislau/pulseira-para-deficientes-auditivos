@@ -5,30 +5,36 @@ Vibracao::Vibracao(const Pulso* pulsos, int quantidade) {
     this->quantidade = quantidade;
 }
 
-const Pulso* Vibracao::getPulsos() {
+const Pulso* Vibracao::getPulsos() const {
     return pulsos;
 }
 
-int Vibracao::getQuantidade() {
+int Vibracao::getQuantidade() const {
     return quantidade;
 }
 
 const Pulso Vibracao::campainha[3] = {
-    Pulso::curto,
-    Pulso::pausa,
-    Pulso::curto
+    Pulso(255, 200),
+    Pulso(0, 150),
+    Pulso(255, 300)
 };
 
 const Pulso Vibracao::emergencia[3] = {
-    Pulso::longo,
-    Pulso::pausa,
-    Pulso::longo
+    Pulso(255, 1000),
+    Pulso(0, 150),
+    Pulso(255, 1000)
 };
 
 const Pulso Vibracao::telefone[5] = {
-    Pulso::curto,
-    Pulso::pausa,
-    Pulso::curto,
-    Pulso::pausa,
-    Pulso::curto
+    Pulso(255, 200),
+    Pulso(0, 150),
+    Pulso(255, 200),
+    Pulso(0, 150),
+    Pulso(255, 200)
+};
+
+const Pulso Vibracao::notificacao[3] = {
+    Pulso(255, 100),
+    Pulso(0, 100),
+    Pulso(255, 100)
 };

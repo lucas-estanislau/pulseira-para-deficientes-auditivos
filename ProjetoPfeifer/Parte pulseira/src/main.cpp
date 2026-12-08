@@ -1,65 +1,44 @@
+
 #include <Arduino.h>
-#include "./vibracoes/padroes.h"
+#include "vibracoes/reprodutor/reprodutor.h"
+#include "mqtt/mqtt.h" 
 
-const int PINO_MOTOR = 25;
-const int FREQUENCIA = 1000;
-const int RESOLUCAO = 8;
+#define PINO_MOTOR 12
+#define PINO_BOTAO 14
 
-const Vibracao* vibracaoAtual = nullptr;
+Reprodutor reprodutor(PINO_MOTOR);
+Mqtt mqtt(reprodutor);
 
-int pulsoAtual = 0;
-unsigned long tempoInicial = 0;
-
-bool vibrando = false;
-
-void iniciarVibracao(const Vibracao& vibracao) {
-    vibracaoAtual = &vibracao;
-    pulsoAtual = 0;
-    tempoInicial = millis();
-    vibrando = true;
-
-    ledcWrite(
-        PINO_MOTOR,
-        vibracaoAtual->getPulsos()[0].getPwm()
-    );
-}
-
-void atualizarVibracao() {
-    if (!vibrando) return;
-
-    const Pulso* pulsos = vibracaoAtual->getPulsos();
-
-    if (millis() - tempoInicial >= 
-        pulsos[pulsoAtual].getDuracao()) {
-
-        pulsoAtual++;
-
-        // Verifica se a vibração terminou
-        if (pulsoAtual >= vibracaoAtual->getQuantidade()) {
-            ledcWrite(PINO_MOTOR, 0);
-            vibrando = false;
-            return;
-        }
-
-        // Inicia o próximo pulso
-        tempoInicial = millis();
-
-        ledcWrite(
-            PINO_MOTOR,
-            pulsos[pulsoAtual].getPwm()
-        );
-    }
+// Interrupção do botão
+void IRAM_ATTR solicitarParada() {
+    reprodutor.solicitarParada();
 }
 
 void setup() {
     Serial.begin(115200);
 
-    ledcAttach(PINO_MOTOR, FREQUENCIA, RESOLUCAO);
-    ledcWrite(PINO_MOTOR, 0);
+    pinMode(PINO_MOTOR, OUTPUT);
+    pinMode(PINO_BOTAO, INPUT_PULLUP);
 
-    iniciarVibracao(Padroes::padroes[0]);
+    analogWrite(PINO_MOTOR, 0);
+
+    attachInterrupt(
+        digitalPinToInterrupt(PINO_BOTAO),
+        solicitarParada,
+        FALLING
+    );
+
+    Serial.println("Inicializando sistema...");
+
+    mqtt.iniciar();
+
+    Serial.println("Sistema inicializado!");
 }
 
 void loop() {
-    atualizarVibracao();
+    // Mantém a conexão Wi-Fi e MQTT
+    mqtt.atualizar();
+
+    // Atualiza a reprodução das vibrações
+    reprodutor.atualizar();
 }

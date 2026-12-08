@@ -1,11 +1,11 @@
 #include "mqtt.h"
 
-Mqtt::Mqtt() : clienteMqtt(wifiClient){ //Construtor que já inicializa o client mqtt com o wifi client
+Mqtt::Mqtt(Reprodutor& reprodutor) : clienteMqtt(wifiClient), reprodutor(reprodutor){ //Construtor que já inicializa o client mqtt com o wifi client
 }
 
 void Mqtt::iniciar() {
     Serial.println("Inicializando MQTT...");
-    clienteMqtt.setServer(mqtt_server, mqtt_port);
+    clienteMqtt.setServer(MQTT_SERVER, MQTT_PORT);
     clienteMqtt.setCallback(
     [this](char* topico, byte* mensagem, unsigned int tamanho) {
         receberMensagem(topico, mensagem, tamanho);
@@ -21,7 +21,7 @@ void Mqtt::conectarWifi() {
         return;
     }
     if (!wifiIniciado) {
-        WiFi.begin(ssid, password);
+        WiFi.begin(SSID, PASSWORD);
         wifiIniciado = true;
         ultimaTentativaWifi = millis();
         Serial.println("Conectando ao Wi-Fi...");
@@ -38,7 +38,7 @@ void Mqtt::conectarBrokerMQTT() {
     if (millis() - ultimaTentativaMQTT >= 5000) {
         ultimaTentativaMQTT = millis();
         Serial.print("Conectando ao MQTT...");
-        if (clienteMqtt.connect(id, user, senha)) {
+        if (clienteMqtt.connect(MQTT_ID, MQTT_USER, MQTT_SENHA)) {
             Serial.println("Conectado!");
             inscreverTopico("sensor/temperatura");
             inscreverTopico("sensor/presenca");
@@ -97,11 +97,31 @@ void Mqtt::receberMensagem(char* topico, byte* mensagem, unsigned int tamanho) {
     Serial.print("Tópico: ");
     Serial.println(topico);
 
-    Serial.print("Mensagem: ");
-
+    String conteudo = "";
     for (int i = 0; i < tamanho; i++) {
-        Serial.print((char)mensagem[i]);
+        conteudo += (char) mensagem[i];
     }
 
-    Serial.println();
+    Serial.print("Mensagem: ");
+    Serial.println(conteudo);
+
+    if (ehInteiroPositivo(std::string(conteudo.c_str()))) {
+        int posicaoArrayVibracao = conteudo.toInt();
+        if (posicaoArrayVibracao < std::size(Padroes::padroes)) {
+            reprodutor.tocar(posicaoArrayVibracao);
+        }
+        else{
+            Serial.println("Posição de array inexistente.");
+        }
+    }
+    else{
+        Serial.println("Mensagem não é um número.");
+    }
+}
+
+bool Mqtt::ehInteiroPositivo(std::string texto) {
+    return !texto.empty() &&
+        std::all_of(texto.begin(), texto.end(), [](unsigned char c) {
+            return std::isdigit(c);
+    });
 }
