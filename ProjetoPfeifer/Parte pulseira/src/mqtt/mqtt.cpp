@@ -40,9 +40,7 @@ void Mqtt::conectarBrokerMQTT() {
         Serial.print("Conectando ao MQTT...");
         if (clienteMqtt.connect(MQTT_ID, MQTT_USER, MQTT_SENHA)) {
             Serial.println("Conectado!");
-            inscreverTopico("sensor/temperatura");
-            inscreverTopico("sensor/presenca");
-            inscreverTopico("sensor/humidade");
+            inscreverTopico("pfeifer/casa/eventos");
         } else {
             Serial.print("Falha: ");
             Serial.println(clienteMqtt.state());
