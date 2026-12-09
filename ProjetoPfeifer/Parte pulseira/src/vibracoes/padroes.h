@@ -4,10 +4,9 @@
 #include "vibracao.h"
 
 class Padroes {
-    private:
-        static const Vibracao padroes[4];
     public:
         static const Vibracao& obterPadrao(int indice);
+        static const Vibracao padroes[4];
 
 };
 
