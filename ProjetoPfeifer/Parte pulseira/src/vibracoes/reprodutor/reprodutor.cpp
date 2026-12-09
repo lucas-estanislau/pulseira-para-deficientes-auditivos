@@ -97,6 +97,10 @@ void Reprodutor::atualizar() {
 
 void Reprodutor::parar() {
 
+    if(!tocando){
+        return;
+    }
+
     Serial.println("\nDesligando vibracao...");
 
     // Desativa a reprodução

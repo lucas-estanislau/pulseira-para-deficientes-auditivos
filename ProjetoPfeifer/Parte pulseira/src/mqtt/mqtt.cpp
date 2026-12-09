@@ -41,6 +41,8 @@ void Mqtt::conectarBrokerMQTT() {
         if (clienteMqtt.connect(MQTT_ID, MQTT_USER, MQTT_SENHA)) {
             Serial.println("Conectado!");
             inscreverTopico("pfeifer/casa/eventos");
+            // TESTE: publica o evento 1
+            publicar("pfeifer/casa/eventos", "1");
         } else {
             Serial.print("Falha: ");
             Serial.println(clienteMqtt.state());
@@ -105,8 +107,8 @@ void Mqtt::receberMensagem(char* topico, byte* mensagem, unsigned int tamanho) {
 
     if (ehInteiroPositivo(std::string(conteudo.c_str()))) {
         int posicaoArrayVibracao = conteudo.toInt();
-        if (posicaoArrayVibracao < std::size(Padroes::padroes)) {
-            reprodutor.tocar(posicaoArrayVibracao);
+        if (posicaoArrayVibracao < (sizeof(Padroes::padroes) / sizeof(Padroes::padroes[0]))) {
+                reprodutor.tocar(posicaoArrayVibracao);
         }
         else{
             Serial.println("Posição de array inexistente.");
