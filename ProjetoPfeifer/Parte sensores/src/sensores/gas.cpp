@@ -6,12 +6,13 @@ Gas::Gas(int pino) {
 
 void Gas::iniciar() {
     pinMode(pino, INPUT);
-    estadoAnterior = false;
+    estadoAnterior = (digitalRead(pino) == LOW);
 }
 
 bool Gas::detectar() {
     bool estadoAtual = digitalRead(pino) == LOW;
     bool acionamento = estadoAtual && !estadoAnterior;
+
     estadoAnterior = estadoAtual;
 
     return acionamento;
