@@ -27,6 +27,17 @@ void Reprodutor::tocar(int indice) {
         return;
     }
 
+    unsigned long agora = millis();
+
+    //Caso a última vibração seja igual, ele dá um 'delay'
+    if (indice == indiceAnterior &&
+        agora - tempoUltimaVibracao < intervaloEntreVibracoesIguais) {
+
+        Serial.println("REJEITADO! Aguardando intervalo entre vibracoes.");
+        return;
+    }
+
+
     int novaPrioridade = obterPrioridade(indice);
 
     // Não sobrepõe se já estiver tocando algo de prioridade maior ou igual
@@ -43,6 +54,8 @@ void Reprodutor::tocar(int indice) {
 
     vibracaoAtual = &Padroes::obterPadrao(indice);
     prioridadeAtual = novaPrioridade;
+    indiceAnterior = indice;
+    tempoUltimaVibracao = agora;
 
     indiceAtual = 0;
     ultimoTempo = millis();
