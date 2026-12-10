@@ -41,8 +41,6 @@ void Mqtt::conectarBrokerMQTT() {
         if (clienteMqtt.connect(MQTT_ID, MQTT_USER, MQTT_SENHA)) {
             Serial.println("Conectado!");
             inscreverTopico("pfeifer/casa/eventos");
-            // TESTE: publica o evento 1
-            publicar("pfeifer/casa/eventos", "1");
         } else {
             Serial.print("Falha: ");
             Serial.println(clienteMqtt.state());

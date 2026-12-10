@@ -1,4 +1,3 @@
-
 #ifndef SECRETS_H
 #define SECRETS_H
 
@@ -7,7 +6,7 @@
 #define MQTT_PORT 1883
 #define MQTT_USER "NPITI-IoT"
 #define MQTT_SENHA "NPITI-IoT"
-#define MQTT_ID "pfiefer-sensores"
+#define MQTT_ID "pfeifer-sensores"
 
 // Credenciais Wi-Fi
 #define SSID "NPITI-IoT"
