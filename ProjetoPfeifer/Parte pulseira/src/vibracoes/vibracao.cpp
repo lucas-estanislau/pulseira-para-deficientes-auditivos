@@ -25,7 +25,7 @@ const Pulso Vibracao::emergencia[3] = {
     Pulso(255, 1000)
 };
 
-const Pulso Vibracao::telefone[5] = {
+const Pulso Vibracao::proximidadeLeve[5] = {
     Pulso(255, 200),
     Pulso(0, 150),
     Pulso(255, 200),

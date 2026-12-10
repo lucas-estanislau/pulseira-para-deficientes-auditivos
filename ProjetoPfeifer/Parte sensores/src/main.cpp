@@ -1,10 +1,13 @@
 #include <Arduino.h>
 #include "sensores/campainha.h"
 #include "sensores/gas.h"
+#include "sensores/ultrassonico.h"
+
 #include "mqtt/mqtt.h"
 
 Campainha campainha(18);
 Gas gas(27);
+Ultrassonico ultrassonico(27, 26); 
 Mqtt mqtt;
 
 
@@ -13,6 +16,7 @@ void setup() {
 
     campainha.iniciar();
     gas.iniciar();
+    ultrassonico.iniciar();
     mqtt.iniciar();
 }
 
@@ -27,5 +31,15 @@ void loop() {
     if (gas.detectar()) {
         Serial.println("Alerta! Gas detectado!");
         mqtt.publicar("pfeifer/casa/eventos", "1");
+    }
+
+    ultrassonico.atualizar();
+
+    if (ultrassonico.temNovaMedicao()) {
+        if(ultrassonico.obterPorcentagemProximidade() != ""){
+            Serial.print("Alerta! Ultrassonico enviado! Tipo de proximidade: ");
+            Serial.println(ultrassonico.obterPorcentagemProximidade());
+            mqtt.publicar("pfeifer/casa/eventos", ultrassonico.enviarPorcentagemProximidade());
+        }
     }
 }

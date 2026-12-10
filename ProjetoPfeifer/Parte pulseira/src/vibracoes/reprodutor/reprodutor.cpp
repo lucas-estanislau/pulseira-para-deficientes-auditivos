@@ -6,10 +6,10 @@ Reprodutor::Reprodutor(int pinoMotor) {
 }
 
 int Reprodutor::obterPrioridade(int indice) const {
-    // 0: campainha | 1: emergencia | 2: telefone | 3: notificacao
+    // 0: campainha | 1: emergencia | 2: proximidadeLeve | 3: notificacao
     switch (indice) {
         case 1: return 3; // emergencia (maior prioridade)
-        case 2: return 2; // telefone
+        case 2: return 2; // proximidadeLeve
         case 0: return 1; // campainha
         case 3: return 0; // notificacao (menor prioridade)
         default: return 0;
