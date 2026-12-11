@@ -1,4 +1,3 @@
-
 #include "reprodutor.h"
 
 Reprodutor::Reprodutor(int pinoMotor) {
@@ -6,12 +5,11 @@ Reprodutor::Reprodutor(int pinoMotor) {
 }
 
 int Reprodutor::obterPrioridade(int indice) const {
-    // 0: campainha | 1: emergencia | 2: proximidadeLeve | 3: notificacao
     switch (indice) {
-        case 1: return 3; // emergencia (maior prioridade)
-        case 2: return 2; // proximidadeLeve
-        case 0: return 1; // campainha
-        case 3: return 0; // notificacao (menor prioridade)
+        case 1: return 3; // Emergencia
+        case 2: return 2; // Proximidade leve
+        case 0: return 1; // Campainha
+        case 3: return 0; // Notificacao
         default: return 0;
     }
 }
@@ -27,20 +25,9 @@ void Reprodutor::tocar(int indice) {
         return;
     }
 
-    unsigned long agora = millis();
-
-    //Caso a última vibração seja igual, ele dá um 'delay'
-    if (indice == indiceAnterior &&
-        agora - tempoUltimaVibracao < intervaloEntreVibracoesIguais) {
-
-        Serial.println("REJEITADO! Aguardando intervalo entre vibracoes.");
-        return;
-    }
-
-
     int novaPrioridade = obterPrioridade(indice);
 
-    // Não sobrepõe se já estiver tocando algo de prioridade maior ou igual
+    // Não interrompe uma vibração de prioridade maior ou igual
     if (tocando && novaPrioridade <= prioridadeAtual) {
         Serial.print("REJEITADO! Prioridade solicitada: ");
         Serial.print(novaPrioridade);
@@ -54,8 +41,6 @@ void Reprodutor::tocar(int indice) {
 
     vibracaoAtual = &Padroes::obterPadrao(indice);
     prioridadeAtual = novaPrioridade;
-    indiceAnterior = indice;
-    tempoUltimaVibracao = agora;
 
     indiceAtual = 0;
     ultimoTempo = millis();
@@ -63,7 +48,10 @@ void Reprodutor::tocar(int indice) {
     tocando = true;
 
     // Aplica imediatamente a intensidade do primeiro pulso
-    analogWrite(pinoMotor, vibracaoAtual->getPulsos()[indiceAtual].getPwm());
+    analogWrite(
+        pinoMotor,
+        vibracaoAtual->getPulsos()[indiceAtual].getPwm()
+    );
 }
 
 void Reprodutor::atualizar() {
@@ -80,55 +68,44 @@ void Reprodutor::atualizar() {
         return;
     }
 
-    // Obtém o tempo atual
     unsigned long agora = millis();
 
-    // Obtém os pulsos do padrão selecionado
     const Pulso* pulsos = vibracaoAtual->getPulsos();
 
-    // Obtém o pulso atual
     const Pulso& pulsoAtual = pulsos[indiceAtual];
 
     // Verifica se a duração do pulso terminou
     if (agora - ultimoTempo >= pulsoAtual.getDuracao()) {
 
-        // Avança para o próximo pulso
         indiceAtual++;
 
-        // Verifica se chegou ao final do padrão
+        // Reinicia o padrão ao chegar ao final
         if (indiceAtual >= vibracaoAtual->getQuantidade()) {
             indiceAtual = 0;
         }
 
-        // Atualiza o instante de início do próximo pulso
         ultimoTempo = agora;
 
-        // Aplica a intensidade do próximo pulso
-        analogWrite(pinoMotor, pulsos[indiceAtual].getPwm());
+        analogWrite(
+            pinoMotor,
+            pulsos[indiceAtual].getPwm()
+        );
     }
 }
 
 void Reprodutor::parar() {
 
-    if(!tocando){
+    if (!tocando) {
         return;
     }
 
     Serial.println("\nDesligando vibracao...");
 
-    // Desativa a reprodução
     tocando = false;
-
-    // Remove a referência ao padrão atual
     vibracaoAtual = nullptr;
-
-    // Reinicia o índice
     indiceAtual = 0;
-
-    // Reseta a prioridade atual
     prioridadeAtual = -1;
 
-    // Desliga o motor
     analogWrite(pinoMotor, 0);
 
     Serial.println("Vibracao desligada!");

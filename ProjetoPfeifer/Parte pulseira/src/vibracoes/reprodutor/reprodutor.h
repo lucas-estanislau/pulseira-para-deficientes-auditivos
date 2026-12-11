@@ -10,9 +10,6 @@ class Reprodutor {
         int pinoMotor;
 
         int indiceAtual = 0;
-        int indiceAnterior = -1;
-        unsigned long tempoUltimaVibracao = 0;  
-        const unsigned long intervaloEntreVibracoesIguais = 1000;
 
         int prioridadeAtual = -1;
         unsigned long ultimoTempo = 0;

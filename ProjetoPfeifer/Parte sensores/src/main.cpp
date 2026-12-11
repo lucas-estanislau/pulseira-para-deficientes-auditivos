@@ -9,7 +9,6 @@ Campainha campainha(18);
 Ultrassonico ultrassonico(27, 26); 
 Mqtt mqtt;
 
-
 void setup() {
     Serial.begin(115200);
 

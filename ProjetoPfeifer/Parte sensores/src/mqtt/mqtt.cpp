@@ -6,11 +6,11 @@ Mqtt::Mqtt() : clienteMqtt(wifiClient){ //Construtor que já inicializa o client
 void Mqtt::iniciar() {
     Serial.println("Inicializando MQTT...");
     clienteMqtt.setServer(MQTT_SERVER, MQTT_PORT);
-    clienteMqtt.setCallback(
+    /*clienteMqtt.setCallback(
     [this](char* topico, byte* mensagem, unsigned int tamanho) {
         receberMensagem(topico, mensagem, tamanho);
         }
-    );
+    );*/
     conectarWifi();
 }
 
